@@ -60,6 +60,8 @@ function SearchForm({ query, isLoading, onQueryChange, onSubmit, onClear }) {
 }
 
 function ResultCard({ result }) {
+  const [copied, setCopied] = useState(false);
+
   if (!result) {
     return (
       <section className="empty-state" aria-label="AI search empty state">
@@ -72,8 +74,6 @@ function ResultCard({ result }) {
       </section>
     );
   }
-
-  const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
     const text = `${result.title}\n\n${result.summary}`;
