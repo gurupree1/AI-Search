@@ -25,7 +25,7 @@ async function fetchAiSearchResult(query) {
   return payload.result;
 }
 
-function SearchForm({ query, isLoading, onQueryChange, onSubmit }) {
+function SearchForm({ query, isLoading, onQueryChange, onSubmit, onClear }) {
   return (
     <form className="search-form" onSubmit={onSubmit}>
       <label htmlFor="ai-search">Ask AI Search</label>
@@ -40,8 +40,19 @@ function SearchForm({ query, isLoading, onQueryChange, onSubmit }) {
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Search Taj Mahal, React JS, history, travel, science..."
         />
-        <button type="submit" disabled={isLoading}>
-          {isLoading ? "Searching" : "Search"}
+        {query && (
+          <button
+            type="button"
+            className="clear-button"
+            onClick={onClear}
+            aria-label="Clear search"
+            title="Clear search"
+          >
+            ✕
+          </button>
+        )}
+        <button type="submit" disabled={isLoading} className="search-button">
+          {isLoading ? "Searching..." : "Search"}
         </button>
       </div>
     </form>
@@ -62,23 +73,43 @@ function ResultCard({ result }) {
     );
   }
 
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    const text = `${result.title}\n\n${result.summary}`;
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
   return (
     <section className="result-card" aria-live="polite">
       <div className="result-header">
-        <div>
+        <div className="result-title-section">
           <p className="eyebrow">Generated result</p>
           <h2>{result.title}</h2>
         </div>
-        <div className="confidence">
-          <span>{result.confidence}%</span>
-          confidence
+        <div className="result-actions">
+          <button
+            className="action-button copy-button"
+            onClick={handleCopy}
+            title="Copy result"
+            aria-label="Copy result to clipboard"
+          >
+            {copied ? "✓ Copied" : "📋 Copy"}
+          </button>
+          <div className="confidence">
+            <span>{result.confidence}%</span>
+            <span className="confidence-label">confidence</span>
+          </div>
         </div>
       </div>
 
       <p className="summary">{result.summary}</p>
 
       <div className="insight-grid">
-        <div>
+        <div className="insight-section">
           <h3>Key insights</h3>
           <ul className="insight-list">
             {result.points.map((point) => (
@@ -87,13 +118,13 @@ function ResultCard({ result }) {
           </ul>
         </div>
 
-        <div>
+        <div className="source-section">
           <h3>Source signals</h3>
           <div className="source-list">
             {result.sources.map((source) => (
               <article key={source.name} className="source-item">
-                <span>{source.name}</span>
-                <strong>{source.type}</strong>
+                <span className="source-name">{source.name}</span>
+                <strong className="source-type">{source.type}</strong>
               </article>
             ))}
           </div>
@@ -169,6 +200,12 @@ function App() {
     runSearch(suggestion);
   };
 
+  const handleClear = () => {
+    setQuery("");
+    setResult(null);
+    setError("");
+  };
+
   return (
     <main className="app-shell">
       <section className="hero-panel">
@@ -186,6 +223,7 @@ function App() {
           isLoading={isLoading}
           onQueryChange={setQuery}
           onSubmit={handleSubmit}
+          onClear={handleClear}
         />
 
         <p className="helper-text">{helperText}</p>
