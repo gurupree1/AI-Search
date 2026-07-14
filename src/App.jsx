@@ -67,20 +67,20 @@ function ResultCard({ result }) {
   return (
     <section className="result-card" aria-live="polite">
       <div className="result-header">
-        <div className="result-title-section">
+        <div>
           <p className="eyebrow">Generated result</p>
           <h2>{result.title}</h2>
         </div>
         <div className="confidence">
           <span>{result.confidence}%</span>
-          <span className="confidence-label">confidence</span>
+          confidence
         </div>
       </div>
 
       <p className="summary">{result.summary}</p>
 
       <div className="insight-grid">
-        <div className="insight-section">
+        <div>
           <h3>Key insights</h3>
           <ul className="insight-list">
             {result.points.map((point) => (
@@ -89,13 +89,13 @@ function ResultCard({ result }) {
           </ul>
         </div>
 
-        <div className="source-section">
+        <div>
           <h3>Source signals</h3>
           <div className="source-list">
             {result.sources.map((source) => (
               <article key={source.name} className="source-item">
-                <span className="source-name">{source.name}</span>
-                <strong className="source-type">{source.type}</strong>
+                <span>{source.name}</span>
+                <strong>{source.type}</strong>
               </article>
             ))}
           </div>
