@@ -25,7 +25,7 @@ async function fetchAiSearchResult(query) {
   return payload.result;
 }
 
-function SearchForm({ query, isLoading, onQueryChange, onSubmit, onClear }) {
+function SearchForm({ query, isLoading, onQueryChange, onSubmit }) {
   return (
     <form className="search-form" onSubmit={onSubmit}>
       <label htmlFor="ai-search">Ask AI Search</label>
@@ -40,19 +40,8 @@ function SearchForm({ query, isLoading, onQueryChange, onSubmit, onClear }) {
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Search Taj Mahal, React JS, history, travel, science..."
         />
-        {query && (
-          <button
-            type="button"
-            className="clear-button"
-            onClick={onClear}
-            aria-label="Clear search"
-            title="Clear search"
-          >
-            ✕
-          </button>
-        )}
-        <button type="submit" disabled={isLoading} className="search-button">
-          {isLoading ? "Searching..." : "Search"}
+        <button type="submit" disabled={isLoading}>
+          {isLoading ? "Searching" : "Search"}
         </button>
       </div>
     </form>
@@ -75,14 +64,6 @@ function ResultCard({ result }) {
     );
   }
 
-  const handleCopy = () => {
-    const text = `${result.title}\n\n${result.summary}`;
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
-
   return (
     <section className="result-card" aria-live="polite">
       <div className="result-header">
@@ -90,19 +71,9 @@ function ResultCard({ result }) {
           <p className="eyebrow">Generated result</p>
           <h2>{result.title}</h2>
         </div>
-        <div className="result-actions">
-          <button
-            className="action-button copy-button"
-            onClick={handleCopy}
-            title="Copy result"
-            aria-label="Copy result to clipboard"
-          >
-            {copied ? "✓ Copied" : "📋 Copy"}
-          </button>
-          <div className="confidence">
-            <span>{result.confidence}%</span>
-            <span className="confidence-label">confidence</span>
-          </div>
+        <div className="confidence">
+          <span>{result.confidence}%</span>
+          <span className="confidence-label">confidence</span>
         </div>
       </div>
 
@@ -200,12 +171,6 @@ function App() {
     runSearch(suggestion);
   };
 
-  const handleClear = () => {
-    setQuery("");
-    setResult(null);
-    setError("");
-  };
-
   return (
     <main className="app-shell">
       <section className="hero-panel">
@@ -223,7 +188,6 @@ function App() {
           isLoading={isLoading}
           onQueryChange={setQuery}
           onSubmit={handleSubmit}
-          onClear={handleClear}
         />
 
         <p className="helper-text">{helperText}</p>
